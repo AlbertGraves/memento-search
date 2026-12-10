@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEMENTO MORI</title>
+<style>
+:root{--bg:#000;--hint:#d08a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--hint:#d08a8a}}
+:root[data-theme="dark"]{--bg:#000;--hint:#d08a8a}
+html,body{margin:0;background:var(--bg)}body{overflow-x:hidden}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0;pointer-events:none}
+#s{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:520px;z-index:5}
+#s input{width:100%;box-sizing:border-box;background:#000;border:1px solid #8a0000;color:#ff3030;font:15px "Courier New",monospace;padding:9px 12px;outline:none;border-radius:0;caret-color:#ff3030}
+#s input:focus{border-color:#ff3030;box-shadow:0 0 10px #ff000066}
+#s input::placeholder{color:#7a2a2a}
+#clk{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:18px;z-index:5;margin:0;font:20px/1.05 "Courier New",monospace;color:#ff2a2a;text-shadow:0 0 8px #ff000099,0 0 18px #ff000044;white-space:pre;font-variant-ligatures:none;pointer-events:none}
+@media(max-width:1240px){#s{top:calc(176px + env(safe-area-inset-top,0px))!important;width:min(520px,88vw)!important}}
+#dos{position:fixed;left:18px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;max-width:min(460px,60vw);font:14px/1.35 "Courier New",monospace;color:#ff3030;text-shadow:0 0 6px #ff000088;white-space:pre-wrap;pointer-events:none}
+#dos .cur{animation:cur 1s steps(1) infinite}
+@keyframes cur{50%{opacity:0}}
+#clk,#dos{opacity:calc(1 - var(--p,0))}
+#pg{position:relative;z-index:2;padding-top:100vh}
+.win{width:min(640px,92vw);margin:0 auto 40px;border:3px double #ff3030;background:#000000b8;box-shadow:0 0 18px #ff000044;font:15px/1.4 "Courier New",monospace;color:#ff4040}
+.wt{display:flex;justify-content:space-between;background:#ff2020;color:#000;font-weight:700;padding:2px 10px}
+.wb{padding:14px;overflow-x:auto}
+.wb pre{margin:0;font:inherit;white-space:pre}
+#nt{width:100%;box-sizing:border-box;height:160px;background:#000;color:#ff4040;border:1px solid #8a0000;font:15px/1.4 "Courier New",monospace;padding:8px;resize:vertical;outline:none;caret-color:#ff4040}
+#nt:focus{border-color:#ff3030}
+#eof{text-align:center;padding:10px 0 90px;color:#8a0000;font:14px "Courier New",monospace}
+#eof .cur{animation:cur 1s steps(1) infinite}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.icons{display:flex;flex-wrap:wrap;gap:24px}
+.ico{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;border:1px solid transparent;text-decoration:none;color:#ff4040}
+.ico pre{margin:0;font:13px/1.15 "Courier New",monospace;color:inherit}
+.ico span{font:14px "Courier New",monospace}
+.ico:hover,.ico:focus{background:#ff2020;color:#000;border-color:#ff2020;outline:none}
+.stat{margin-top:14px!important;color:#8a0000}
+.ta{width:100%;box-sizing:border-box;height:200px;background:#000;color:#ff4040;border:1px solid #8a0000;font:15px/1.4 "Courier New",monospace;padding:8px;resize:vertical;outline:none;caret-color:#ff4040;tab-size:4}.ta:focus{border-color:#ff3030}
+.wb .term{margin:8px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;color:#ff7a7a}
+.prm{display:flex;gap:8px;margin-top:8px;color:#8a0000}.prm input{flex:1;min-width:0;background:#000;border:0;border-bottom:1px solid #8a0000;color:#ff4040;font:inherit;outline:none;border-radius:0;caret-color:#ff4040}.prm input:focus{border-color:#ff3030}
+.wb .dirh{margin:0 0 8px;color:#8a0000}
+.cl{display:block;color:#ff4040;text-decoration:none;white-space:pre;overflow:hidden;text-overflow:ellipsis;padding:1px 4px}.pr{color:#8a0000}.tg{display:none}
+.cl:hover,.cl:focus{background:#ff2020;color:#000;outline:none}.cl:hover .pr,.cl:focus .pr{color:#000}.cl:hover .tg,.cl:focus .tg{display:inline}
+#bios{position:fixed;inset:0;z-index:100;background:#000;color:#bdbdbd;font:15px/1.35 "Courier New",monospace;padding:20px 24px;transition:opacity .4s}#bt{margin:0;font:inherit;white-space:pre-wrap}#bh{position:absolute;left:24px;bottom:18px;color:#ff4040}
+</style>
+</head>
+<body>
+<div id="bios"><pre id="bt"></pre><div id="bh">Press DEL to enter SETUP, any other key to skip</div></div>
+<form id="s" action="https://www.google.com/search" method="get"><input name="q" placeholder="> google_" autocomplete="off" autofocus></form>
+<canvas id="c"></canvas>
+<canvas id="fx"></canvas>
+<main id="pg">
+<section class="win"><div class="wt"><span>C:\LINKS</span><span>[x]</span></div><div class="wb"><pre class="dirh">C:\LINKS&gt; dir
+ Directory of C:\LINKS</pre><div id="lk"></div><pre class="stat" id="lst"></pre></div></section>
+<section class="win"><div class="wt"><span>C:\COMPILER</span><span id="clg">[C++]</span></div><div class="wb"><textarea id="code" class="ta" spellcheck="false"></textarea><pre id="cout" class="term"></pre><div class="prm"><span id="cpr">C:\CPP&gt;</span><input id="cin" autocomplete="off" spellcheck="false" placeholder="cpp | py | run | clear"></div></div></section>
+<section class="win"><div class="wt"><span>C:\NOTES.TXT</span><span>[x]</span></div><div class="wb"><textarea id="nt" spellcheck="false" placeholder="> type here, autosaved_"></textarea></div></section>
+<section class="win"><div class="wt"><span>C:\CONSOLE</span><span>[x]</span></div><div class="wb"><pre id="co" class="term"></pre><div class="prm"><span>C:\&gt;</span><input id="ci0" autocomplete="off" spellcheck="false" placeholder="help"></div></div></section>
+<section class="win"><div class="wt"><span>C:\SYSINFO</span><span>[x]</span></div><div class="wb"><pre id="sys"></pre></div></section>
+<div id="eof">C:\&gt; <span class="cur">_</span><br>End of file</div>
+</main>
+
+<pre id="clk"></pre>
+<div id="dos"><span id="dtx"></span><span class="cur">_</span></div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const fx = document.getElementById('fx'), fctx = fx.getContext('2d');
+let occ = new Uint8Array(1);
+let W, H, fs, cw, ch, cols, rows;
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fs = Math.max(9, Math.min(13, Math.min(W, H) / 48));
+  cw = fs * 0.6; ch = fs * 1.15;
+  cols = Math.floor(W / cw); rows = Math.floor(H / ch);
+  ctx.font = fs + 'px "Courier New", monospace';
+  ctx.textBaseline = 'top';
+  fx.width = W * dpr; fx.height = H * dpr; fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  occ = new Uint8Array(cols * rows);
+}
+addEventListener('resize', resize); resize();
+
+// CORE-START
+let cyw = 1, syw = 0, cp = 1, sp = 0, cj = 1, sj = 0, gsplit = 0, cr_ = 1, sr_ = 0, gfall = 0, cracked = false, shx = 0;
+let hx = 0, hy = 0, hz = 0, mx = 0, my = 0, mz = 0, mhalf = 0;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function ell(px, py, pz, rx, ry, rz) {
+  const a = px / rx, b = py / ry, c = pz / rz, k0 = Math.sqrt(a * a + b * b + c * c);
+  const d = px / (rx * rx), e = py / (ry * ry), f = pz / (rz * rz), k1 = Math.sqrt(d * d + e * e + f * f) + 1e-6;
+  return k0 * (k0 - 1) / k1;
+}
+function smin(a, b, k) { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }
+function smax(a, b, k) { return -smin(-a, -b, k); }
+function tooth(tx, ty, tz, a, b, c) {
+  const qx = Math.abs(tx) - a, qy = Math.abs(ty) - b, qz = Math.abs(tz) - c;
+  const ox = Math.max(qx, 0), oy = Math.max(qy, 0), oz = Math.max(qz, 0);
+  return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0) - 0.008;
+}
+function caps(px, py, pz, ax, ay, az, bx, by, bz, r) {
+  const pax = px - ax, pay = py - ay, paz = pz - az, bax = bx - ax, bay = by - ay, baz = bz - az;
+  const h = clamp((pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz));
+  const dx = pax - bax * h, dy = pay - bay * h, dz = paz - baz * h;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+}
+function skull(x, y, z) {
+  const xa = Math.abs(x);
+  let d = smin(ell(xa, y - 0.25, z + 0.05, 0.62, 0.62, 0.7), ell(xa, y + 0.28, z - 0.28, 0.4, 0.34, 0.38), 0.2);
+  d = smin(d, ell(xa - 0.42, y + 0.1, z - 0.3, 0.16, 0.12, 0.18), 0.1);
+  d = smax(d, -ell(xa - 0.25, y + 0.02, z - 0.5, 0.18, 0.17, 0.22), 0.04);
+  d = smax(d, -ell(x, y + 0.25, z - 0.6, 0.07, 0.12, 0.14), 0.03);
+  d = smax(d, -ell(xa - 0.62, y, z - 0.05, 0.12, 0.22, 0.28), 0.1);
+  let tx = 0;
+  if (xa < 0.3) { tx = ((x + 0.0275) % 0.055 + 0.055) % 0.055 - 0.0275; d = Math.min(d, tooth(tx, y + 0.55, z - 0.52 + x * x * 0.9, 0.022, 0.06, 0.04)); }
+  const qy = y + 0.15, qz = z + 0.05, jy = qy * cj + qz * sj, jz = -qy * sj + qz * cj;
+  let jd = smax(ell(xa, jy + 0.53, jz - 0.30, 0.34, 0.17, 0.30), -ell(xa, jy + 0.45, jz - 0.31, 0.27, 0.2, 0.22), 0.03);
+  jd = Math.min(jd, caps(xa, jy, jz, 0.40, 0.0, 0.0, 0.36, -0.45, 0.2, 0.055));
+  if (xa < 0.3) jd = Math.min(jd, tooth(tx, jy + 0.54, jz - 0.55 + x * x * 0.9, 0.022, 0.06, 0.035));
+  return smin(d, jd, 0.04);
+}
+function jag(y, z) { return 0.05 * Math.sin(y * 8 + 1.3) + 0.04 * Math.sin(y * 19 + z * 6) + 0.03 * Math.sin(z * 13 - 2); }
+let ctl = 1, stl = 0;
+function toHead(x, y, z) {
+  x -= shx;
+  const xr = x * ctl + y * stl; y = -x * stl + y * ctl; x = xr;
+  const y1 = y * cp + z * sp, z1 = -y * sp + z * cp;
+  hx = x * cyw - z1 * syw; hz = x * syw + z1 * cyw; hy = y1;
+}
+function halfA(x, y, z) {
+  const ux = x + gsplit, uy = y + gfall + 0.8;
+  mx = ux * cr_ + uy * sr_; my = -ux * sr_ + uy * cr_ - 0.8; mz = z;
+  return Math.max(skull(mx, my, mz), 0.7 * (mx - jag(my, mz)));
+}
+function halfB(x, y, z) {
+  const ux = x - gsplit, uy = y + gfall + 0.8;
+  mx = ux * cr_ - uy * sr_; my = ux * sr_ + uy * cr_ - 0.8; mz = z;
+  return Math.max(skull(mx, my, mz), -0.7 * (mx - jag(my, mz)));
+}
+function sdf(x, y, z) {
+  toHead(x, y, z);
+  if (!cracked) return skull(hx, hy, hz);
+  const a = halfA(hx, hy, hz), b = halfB(hx, hy, hz);
+  return a < b ? a : b;
+}
+function info(x, y, z) {
+  toHead(x, y, z);
+  if (!cracked) { mx = hx; my = hy; mz = hz; mhalf = 0; return; }
+  const a = halfA(hx, hy, hz), ax = mx, ay = my, az = mz, b = halfB(hx, hy, hz);
+  if (a < b) { mx = ax; my = ay; mz = az; mhalf = 1; } else mhalf = 2;
+}
+let nx = 0, ny = 0, nz = 1;
+function normal(x, y, z) {
+  const e = 0.008, a = sdf(x + e, y - e, z - e), b = sdf(x - e, y - e, z + e), c = sdf(x - e, y + e, z - e), d = sdf(x + e, y + e, z + e);
+  nx = a - b - c + d; ny = -a - b + c + d; nz = -a + b - c + d;
+  const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+}
+function march(x, y) {
+  let z = 1.25;
+  for (let i = 0; i < 46; i++) {
+    const d = sdf(x, y, z);
+    if (d < 0.005) return z;
+    z -= d * 0.9;
+    if (z < -1.3) return null;
+  }
+  return null;
+}
+// CORE-END
+
+// ---- timeline ----
+let TINT = null, EXTRA_FORT = [];
+const SPIN = 1.7, TT = 1.6;
+let yaw0 = 0, TARGET = 0;
+const sm = q => q * q * (3 - 2 * q);
+function yawAt(t) {
+  if (t >= 11 + TT) return TARGET;
+  const s = (t - 11) / TT, s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * yaw0 + (s3 - 2 * s2 + s) * SPIN * TT + (-2 * s3 + 3 * s2) * TARGET;
+}
+let mode = null, modeAt = 0, idleStart = performance.now(), idleOff = 0, fadeStart = performance.now();
+const idleYaw = now => idleOff + SPIN * (now - idleStart) / 1000;
+const q = document.querySelector('#s input');
+const KEYS = ['fun', 'god', 'blood', '666', 'error'];
+function startMode(m, now) {
+  const wasSolid = mode && mode !== 'error';
+  clearFx();
+  if (m && m !== 'error') {
+    if (!wasSolid) { yaw0 = idleYaw(now); TARGET = 2 * Math.PI * Math.ceil((yaw0 + 1.5) / (2 * Math.PI)); }
+  } else if (wasSolid) { idleStart = now; idleOff = TARGET; fadeStart = now; }
+  mode = m; modeAt = now;
+  if (m === 'error') startErrors(now);
+}
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase(), m = KEYS.includes(v) ? v : null;
+  if (m !== mode) startMode(m, performance.now());
+});
+document.getElementById('s').addEventListener('submit', e => { if (mode) e.preventDefault(); });
+const fmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', hour12: false });
+const GL = {
+  '0': ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  '3': ['.###.', '#...#', '....#', '..##.', '....#', '#...#', '.###.'],
+  '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  '6': ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  '9': ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  ':': ['...', '...', '.#.', '...', '.#.', '...', '...'],
+  ' ': ['...', '...', '...', '...', '...', '...', '...']
+};
+const clk = document.getElementById('clk');
+const POOL = '#@%&8$X0';
+function px(i, r, c, sec) {
+  const salt = ((r * 5 + c * 3 + i) % 9 === sec % 9) ? sec : 0;
+  const h = Math.abs(Math.sin((i + 1) * 12.9898 + r * 78.233 + c * 37.719 + salt) * 43758.5453) % 1;
+  return POOL[Math.floor(h * POOL.length)];
+}
+function tick() {
+  const d = new Date(), sec = d.getSeconds(), str = fmt.format(d).replace(/[^0-9:]/g, '');
+  const shown = sec % 2 ? str.replace(/:/g, ' ') : str;
+  const rows = ['', '', '', '', '', '', ''];
+  [...shown].forEach((ch, i) => {
+    const g = GL[ch] || GL['0'];
+    for (let r = 0; r < 7; r++) {
+      let line = '';
+      for (let c = 0; c < g[r].length; c++) line += g[r][c] === '#' ? px(i, r, c, sec) : ' ';
+      rows[r] += (i ? ' ' : '') + line;
+    }
+  });
+  clk.textContent = rows.join('\n');
+}
+tick(); setInterval(tick, 1000);
+const FORT = [
+  'Бог не отвечает. Повторить попытку? [Y/N]',
+  'Все процессы завершены. Кроме страха.',
+  'Memory leak detected: soul.exe',
+  'Файл надежды не найден.',
+  'Bad command or file name. Bad life choices.',
+  'Sector 666: unreadable.',
+  'Abort, Retry, Fail?',
+  'Тьма - это просто отсутствие света в config.sys',
+  "Don't panic. Kernel already did.",
+  'Ничто не вечно, даже uptime.',
+  'Fatal: reality.dll is corrupted.',
+  'Привет из 1987. Здесь тихо.',
+  'Все дороги ведут в segmentation fault.',
+  'prayer.exe завершился с кодом 0xDEAD',
+  'Резервной копии души не существует.'
+];
+const dateFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Moscow', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+function dosDate() {
+  const p = Object.fromEntries(dateFmt.formatToParts(new Date()).map(x => [x.type, x.value]));
+  return p.weekday.toUpperCase() + ' ' + p.day + '-' + p.month + '-' + p.year;
+}
+const dtx = document.getElementById('dtx');
+let lastFort = -1;
+let ftimer = null;
+function nextFortune(forced) {
+  clearTimeout(ftimer);
+  const pool = FORT.concat(EXTRA_FORT);
+  let msg = forced;
+  if (!msg) { let i; do { i = Math.floor(Math.random() * pool.length); } while (i === lastFort && pool.length > 1); lastFort = i; msg = pool[i]; }
+  const head = 'C:\\> DATE\nCurrent date is ' + dosDate() + '\n\nC:\\> ' + (forced ? 'ECHO' : 'FORTUNE') + '\n';
+  let k = 0;
+  (function type() {
+    dtx.textContent = head + msg.slice(0, k);
+    if (k++ < msg.length) ftimer = setTimeout(type, 40 + Math.random() * 40);
+    else ftimer = setTimeout(() => nextFortune(), 9000);
+  })();
+}
+nextFortune();
+// ---------- прокрутка и разделы ----------
+let scrp = 0;
+function onScroll() {
+  scrp = Math.min(1, scrollY / (innerHeight * 0.7));
+  document.documentElement.style.setProperty('--p', scrp);
+}
+addEventListener('scroll', onScroll); addEventListener('resize', onScroll); onScroll();
+
+const nt = document.getElementById('nt');
+try { nt.value = localStorage.getItem('skull_notes') || ''; } catch (e) {}
+nt.addEventListener('input', () => { try { localStorage.setItem('skull_notes', nt.value); } catch (e) {} });
+
+const pageStart = performance.now(), sys = document.getElementById('sys');
+function sysinfo() {
+  const ff = /Firefox\/(\d+)/.exec(navigator.userAgent), u = Math.floor((performance.now() - pageStart) / 1000);
+  const z = n => String(n).padStart(2, '0');
+  sys.textContent = [
+    ' BROWSER ....... ' + (ff ? 'Firefox ' + ff[1] : 'unknown'),
+    ' SCREEN ........ ' + screen.width + 'x' + screen.height,
+    ' TIMEZONE ...... ' + Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ' UPTIME ........ ' + z(Math.floor(u / 3600)) + ':' + z(Math.floor(u / 60) % 60) + ':' + z(u % 60),
+    ' SOUL .......... NOT FOUND'
+  ].join('\n');
+}
+sysinfo(); setInterval(sysinfo, 1000);
+
+
+// ---------- эффекты по ключевым словам ----------
+const MSGS = ['ФАТАЛЬНАЯ ОШИБКА', 'SYSTEM FAILURE', 'KERNEL PANIC 0xDEADBEEF', 'SOUL.EXE не отвечает', 'ACCESS DENIED', 'STACK OVERFLOW', 'ТЫ УЖЕ МЁРТВ', 'NO FUTURE FOUND', 'Память не может быть read', 'CRITICAL: BONES NOT FOUND'];
+const GODMSGS = ['GOD.EXE не отвечает', 'ERROR 404: GOD NOT FOUND', 'ГОСПОДЬ ПОКИНУЛ СИСТЕМУ', 'ПРОЩЕНИЕ НЕ НАЙДЕНО', 'AMEN.DLL missing', 'HOLY_SPIRIT: connection lost', 'PRAYER TIMEOUT: no answer', 'SATAN.EXE запущен', 'ДУША ПРОДАНА. Продолжить?', '666: ACCESS GRANTED', 'THE DEVIL HAS ROOT', 'SIN: unhandled exception', 'LUCIFER запрашивает права администратора', 'ПОКАЯНИЕ НЕ ПРИНЯТО'];
+const pickMsg = () => { const a = Math.random() < 0.5 ? GODMSGS : MSGS; return a[Math.floor(Math.random() * a.length)]; };
+function boxText(msg) {
+  const IN = 26, WR = 20, pad = (x, n) => x + ' '.repeat(Math.max(0, n - x.length));
+  const words = msg.split(' '), rws = []; let cur = '';
+  for (const w of words) {
+    if (cur && (cur + ' ' + w).length > WR) { rws.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+  }
+  if (cur) rws.push(cur);
+  const bar = '### ERROR ' + '#'.repeat(IN - 10 - 4) + ' x #';
+  const out = ['.' + '-'.repeat(IN) + '.', '|' + bar + '|', '|' + '-'.repeat(IN) + '|', '|' + ' '.repeat(IN) + '|'];
+  rws.forEach((r, i) => out.push('|' + pad((i ? '     ' : ' [!] ') + r, IN) + '|'));
+  out.push('|' + ' '.repeat(IN) + '|', '|' + pad('          [ OK ]', IN) + '|', "'" + '-'.repeat(IN) + "'");
+  return out.join('\n');
+}
+function makeSprite(msg) {
+  const lines = boxText(msg).split('\n'), fsz = 13, g = document.createElement('canvas'), gc = g.getContext('2d');
+  const font = fsz + 'px "Courier New", monospace', dpr = Math.min(devicePixelRatio || 1, 2);
+  gc.font = font;
+  const w = Math.ceil(gc.measureText('M').width * 28) + 2, h = Math.ceil(lines.length * fsz * 1.2) + 2;
+  g.width = w * dpr; g.height = h * dpr; gc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gc.font = font; gc.textBaseline = 'top';
+  gc.fillStyle = '#000'; gc.fillRect(0, 0, w, h);
+  gc.fillStyle = ['#ff3030', '#ff5a5a', '#c00000'][Math.floor(Math.random() * 3)];
+  lines.forEach((l, i) => gc.fillText(l, 1, 1 + i * fsz * 1.2));
+  return { g, w, h };
+}
+let movers = [], errTimer = null, errCount = 0, lastFx = 0;
+function clearFx() {
+  clearTimeout(errTimer); errTimer = null; movers = []; errCount = 0;
+  fctx.clearRect(0, 0, W, H);
+}
+function startErrors(now) { lastFx = now; errTimer = setTimeout(spawnErr, 250); }
+function spawnErr() {
+  if (mode !== 'error') return;
+  const sp = makeSprite(pickMsg()), a = Math.random() * 6.283, v = 70 + Math.random() * 150;
+  const m = { sp, x: Math.random() * Math.max(1, W - sp.w), y: Math.random() * Math.max(1, H - sp.h), vx: Math.cos(a) * v, vy: Math.sin(a) * v };
+  fctx.drawImage(sp.g, m.x, m.y, sp.w, sp.h);
+  movers.push(m); if (movers.length > 14) movers.shift();
+  errCount++;
+  if (errCount < 90) errTimer = setTimeout(spawnErr, Math.max(110, 650 - errCount * 14));
+}
+function drawErrors(now) {
+  const dt = Math.min(0.05, (now - lastFx) / 1000 || 0); lastFx = now;
+  for (const m of movers) {
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (m.x < 0 || m.x > W - m.sp.w) { m.vx = -m.vx; m.x = clamp(m.x, 0, W - m.sp.w); }
+    if (m.y < 0 || m.y > H - m.sp.h) { m.vy = -m.vy; m.y = clamp(m.y, 0, H - m.sp.h); }
+    fctx.drawImage(m.sp.g, m.x, m.y, m.sp.w, m.sp.h);
+  }
+}
+
+function stamp(x, y, chr, col) {
+  const ci = Math.round(x / cw - 0.5), ri = Math.round(y / ch - 0.5);
+  if (ci < 0 || ri < 0 || ci >= cols || ri >= rows || occ[ri * cols + ci]) return;
+  occ[ri * cols + ci] = 1; ctx.fillStyle = col; ctx.fillText(chr, ci * cw, ri * ch);
+}
+const dirChar = (dx, dy) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (ax > 2 * ay) return '-'; if (ay > 2 * ax) return '|'; return dx * dy > 0 ? '\\' : '/'; };
+function drawLine(x0, y0, x1, y1, frac, col) {
+  const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(len / (cw * 0.7))), c0 = dirChar(x1 - x0, y1 - y0);
+  for (let i = 0; i <= n * frac; i++) stamp(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c0, col);
+}
+
+// 666: пентаграмма, рога, череп уходит вниз
+function drawPenta(now, el, R, cx, cy) {
+  const u1 = sm(clamp((el - 0.4) / 1.2)), u2 = clamp((el - 1.4) / 2), rot = now * 0.00025;
+  const pl = 0.78 + 0.22 * Math.sin(now * 0.004), col = 'rgb(' + (255 * pl | 0) + ',22,22)';
+  const n = Math.ceil(2 * Math.PI * R / (cw * 0.8));
+  for (let i = 0; i < n * u1; i++) {
+    const a = 2 * Math.PI * i / n;
+    stamp(cx + R * Math.cos(a), cy + R * Math.sin(a), dirChar(-Math.sin(a), Math.cos(a)), col);
+  }
+  const V = [0, 1, 2, 3, 4].map(k => { const a = Math.PI / 2 + rot + k * 2 * Math.PI / 5; return [cx + R * 0.97 * Math.cos(a), cy + R * 0.97 * Math.sin(a)]; });
+  const O = [0, 2, 4, 1, 3, 0];
+  for (let i = 0; i < 5; i++) {
+    const f = clamp(u2 * 5 - i); if (f <= 0) break;
+    drawLine(V[O[i]][0], V[O[i]][1], V[O[i + 1]][0], V[O[i + 1]][1], f, col);
+  }
+}
+function drawHorns(el, sc, cx, cy, floorY) {
+  const g = sm(clamp((el - 2.8) / 2.2));
+  if (g <= 0) return;
+  for (const sg of [-1, 1]) {
+    const N = Math.ceil(80 * g);
+    for (let i = 0; i <= N; i++) {
+      const s = g * i / N, px = cx + sg * (0.36 + 0.95 * s - 0.55 * s * s) * sc, py = cy - (0.92 + 1.1 * s - 0.1 * s * s) * sc;
+      const rho = (0.13 * (1 - s) + 0.015) * sc, nc = Math.ceil(rho / cw), nr = Math.ceil(rho / ch);
+      const col = 'rgb(' + (190 + 60 * s | 0) + ',25,25)';
+      for (let dy = -nr; dy <= nr; dy++) for (let dx = -nc; dx <= nc; dx++) {
+        if ((dx * cw) * (dx * cw) + (dy * ch) * (dy * ch) > rho * rho) continue;
+        const y = py + dy * ch;
+        if (y > floorY) continue;
+        stamp(px + dx * cw, y, '#', col);
+      }
+    }
+  }
+}
+
+// god: белый крест вырастает из раскола
+function drawCross(el, sc, cx, cy) {
+  const g = sm(clamp((el - 0.8) / 3));
+  if (g <= 0) return;
+  const Hc = Math.min(2.2 * sc, H * 0.8), yB = Math.min(cy + sc, H * 0.94), yTf = yB - Hc, yT = yB - Hc * g;
+  const bw = 0.05 * sc, ay = yTf + 0.28 * Hc, aw = 0.3 * Hc * sm(clamp((g - 0.35) / 0.4)), ah = 0.045 * sc;
+  const half = Math.max(bw, aw), c0 = Math.max(0, Math.floor((cx - half) / cw)), c1 = Math.min(cols - 1, Math.ceil((cx + half) / cw));
+  const r0 = Math.max(0, Math.floor(yT / ch)), r1 = Math.min(rows - 1, Math.ceil(yB / ch));
+  for (let ri = r0; ri <= r1; ri++) {
+    const y = (ri + 0.5) * ch;
+    for (let ci = c0; ci <= c1; ci++) {
+      const x = (ci + 0.5) * cw, dx = Math.abs(x - cx);
+      if (!((dx < bw && y <= yB) || (Math.abs(y - ay) < ah && dx < aw))) continue;
+      stamp(x, y, dx < bw * 0.5 ? '#' : '%', 'rgb(255,255,255)');
+    }
+  }
+}
+
+// blood: кровь из глаз и потоп
+const BC = '%#&@8:';
+const hash3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); };
+function drawBlood(now, el, sc, cx, cy) {
+  const tq = Math.floor(now / 130), e0 = el - 0.9;
+  if (e0 > 0) {
+    const len = e0 * 0.5 * H, wpx = (0.035 + 0.02 * Math.min(e0, 8)) * sc;
+    for (const sg of [-1, 1]) {
+      const ex = cx + sg * 0.25 * sc, ey = cy + 0.03 * sc;
+      const r0 = Math.max(0, Math.floor(ey / ch)), r1 = Math.min(rows - 1, Math.floor((ey + len) / ch));
+      for (let ri = r0; ri <= r1; ri++) {
+        const y = ri * ch, wob = Math.sin(y * 0.02 + now * 0.002 + sg) * 0.012 * sc, ww = wpx * (0.8 + 0.4 * Math.sin(y * 0.05 + sg));
+        const c0 = Math.floor((ex + wob - ww) / cw), c1 = Math.floor((ex + wob + ww) / cw);
+        for (let ci = Math.max(0, c0); ci <= Math.min(cols - 1, c1); ci++) {
+          const h = hash3(ci, ri, tq);
+          ctx.fillStyle = '#0d0000'; ctx.fillRect(ci * cw, ri * ch, cw, ch);
+          ctx.fillStyle = 'rgb(' + (150 + 90 * h | 0) + ',0,0)';
+          ctx.fillText(ri === r1 ? 'O' : (h < 0.5 ? '|' : ':'), ci * cw, ri * ch);
+        }
+      }
+    }
+  }
+  const p = clamp((el - 3.5) / 9);
+  if (p <= 0) return;
+  const lvl = H * (1.04 - 1.1 * sm(p));
+  const surf = x => lvl + 9 * Math.sin(x * 0.012 + now * 0.003) + 5 * Math.sin(x * 0.031 - now * 0.0045);
+  ctx.fillStyle = '#5a0000'; ctx.beginPath(); ctx.moveTo(0, H + 4);
+  for (let x = 0; x <= W + cw; x += cw) ctx.lineTo(x, surf(x));
+  ctx.lineTo(W + cw, H + 4); ctx.closePath(); ctx.fill();
+  for (let ci = 0; ci < cols; ci++) {
+    const r0 = Math.max(0, Math.ceil(surf(ci * cw) / ch));
+    for (let ri = r0; ri < rows; ri++) {
+      const h = hash3(ci, ri, tq);
+      if (ri === r0) { ctx.fillStyle = '#ff2a2a'; ctx.fillText(h < 0.5 ? '~' : '=', ci * cw, ri * ch); }
+      else if (h < 0.2) {
+        const k = Math.min(1, (ri - r0) / 20);
+        ctx.fillStyle = 'rgb(' + (190 - 90 * k + 50 * h | 0) + ',0,0)';
+        ctx.fillText(BC[Math.floor(h * 30) % BC.length], ci * cw, ri * ch);
+      }
+    }
+  }
+}
+
+const Lx = -0.45 / 0.99, Ly = 0.6 / 0.99, Lz = 0.7 / 0.99;
+const PH1 = 'memento mori ', PH2 = 'ha ha ha ha ', RAMP = ' .:-=+*#%@';
+
+function frame(now) {
+  const el = Math.max(0, (now - modeAt) / 1000), solid = mode && mode !== 'error';
+  let t = 0, F = 1;
+  if (mode === 'fun') t = Math.min(11 + el, 20.5);
+  else if (mode === 'god') t = el < 0.6 ? 11 + el * (TT / 0.6) : Math.min(16.1 + (el - 0.6), 20.5);
+  else if (solid) t = Math.min(11 + el * (TT / 0.6), 12.599);
+  else F = Math.min(1, (now - fadeStart) / 800);
+  const yaw = solid ? yawAt(t) : idleYaw(now);
+  const face = sm(clamp((t - 11) / TT));
+  let pitch = (0.3 + 0.22 * Math.sin(now * 0.00027 + 1)) * (1 - face), th = 0.02, amp = 0, lj = 0, shake = 0;
+  if (t >= 12.6 && t < 15) {
+    const lt = t - 12.6; amp = clamp(lt / 0.3);
+    lj = 0.5 + 0.5 * Math.sin(2 * Math.PI * 4.5 * lt - Math.PI / 2);
+    th = 0.02 + 0.43 * lj * amp; pitch -= 0.16 * lj * amp;
+    shake = 0.012 * Math.sin(2 * Math.PI * 9 * lt) * amp;
+  } else if (t >= 15) { th = 0.32; pitch -= 0.08; amp = 1; lj = 1; }
+  const c = clamp((t - 15) / 1.1);
+  shake += 0.02 * c * Math.sin(t * 80) * (t < 16.1 ? 1 : 0);
+  const u = clamp((t - 16.1) / 2.2);
+  cracked = t >= 16.1;
+  gsplit = 0.65 * sm(u); gfall = 0.12 * u * u;
+  const roll = 0.4 * sm(u); cr_ = Math.cos(roll); sr_ = Math.sin(roll);
+  const tilt = (0.5 * Math.sin(now * 0.0004) + 0.15 * Math.sin(now * 0.00093 + 2)) * (1 - face); ctl = Math.cos(tilt); stl = Math.sin(tilt);
+  cyw = Math.cos(yaw); syw = Math.sin(yaw); cp = Math.cos(pitch); sp = Math.sin(pitch);
+  cj = Math.cos(th); sj = Math.sin(th); shx = shake;
+  const eyeGlow = clamp((t - 11) / TT) * (0.5 + 0.5 * amp);
+  const flash = (t >= 16.1 && t < 16.5) ? 1 - (t - 16.1) / 0.4 : 0;
+
+  ctx.save();
+  if (t >= 15 && t < 16.6) ctx.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+  const boost = 22 * lj * amp * (t < 15 ? 1 : 0) + 130 * flash;
+  const bgR = boost, bgG = boost * 0.3;
+  ctx.fillStyle = 'rgb(' + (bgR | 0) + ',' + (bgG | 0) + ',' + (bgG | 0) + ')'; ctx.fillRect(-10, -10, W + 20, H + 20);
+
+  const sc0 = Math.min(H * 0.72 / 1.9, W * 0.8 / 1.5), cx = W / 2;
+  let sc = sc0, cy0 = H * 0.47, floorY = 1e9, sink = 0;
+  if (mode === '666') {
+    const k6 = sm(clamp(el));
+    sc = sc0 * (1 - 0.38 * k6); cy0 = H * (0.47 + 0.05 * k6);
+    sink = 3.3 * sc * sm(clamp((el - 6) / 5)); floorY = cy0 + 1.3 * sc;
+  }
+  const cy = cy0 + sink;
+  occ.fill(0);
+  const bx = 1.0 + (cracked ? gsplit * 1.3 + 0.5 : 0), phrase = t >= 12.6 ? PH2 : PH1;
+  for (let ri = 0; ri < rows; ri++) for (let ci = 0; ci < cols; ci++) {
+    if ((ri + 0.5) * ch > floorY) continue;
+    const x = ((ci + 0.5) * cw - cx) / sc, y = -((ri + 0.5) * ch - cy) / sc;
+    if (x > bx || x < -bx || y > 1.15 || y < -1.2) continue;
+    const z = march(x, y);
+    if (z === null) continue;
+    normal(x, y, z);
+    const ao = 0.35 + 0.65 * clamp(sdf(x + nx * 0.12, y + ny * 0.12, z + nz * 0.12) / 0.12);
+    info(x, y, z);
+    const lam = Math.max(0, nx * Lx + ny * Ly + nz * Lz), rim = Math.pow(1 - Math.max(0, nz), 3) * 0.25;
+    let b = clamp(ao * (0.15 + 0.85 * lam) + rim), r, gg, bl, chr;
+    if (b < 0.5) { const f = b * 2; r = 40 + 180 * f; gg = 20 * f; bl = 5 + 15 * f; }
+    else { const f = (b - 0.5) * 2; r = 220 + 35 * f; gg = 20 + 220 * f; bl = 20 + 215 * f; }
+    const ax = Math.abs(mx);
+    const eye = ell(ax - 0.25, my + 0.02, mz - 0.5, 0.18, 0.17, 0.22);
+    const nose = ell(mx, my + 0.25, mz - 0.6, 0.07, 0.12, 0.14);
+    const dxj = mx - jag(my, mz);
+    if (eye < 0.05 && mz > 0.2) {
+      const e = eyeGlow * (0.4 + 0.6 * ao);
+      const w = clamp((t - 12.6) / 1.2), dxp = ax - 0.25, dyp = my + 0.02, k = 0.6 + 0.4 * ao;
+      const cross = cracked && ((Math.abs(dxp) < 0.03 && Math.abs(dyp) < 0.13) || (Math.abs(dyp) < 0.036 && Math.abs(dxp) < 0.13));
+      if (cross) { const pl = 0.8 + 0.2 * Math.sin(now * 0.012); r = 255 * pl; gg = 12; bl = 12; chr = '#'; }
+      else if (!cracked && w > 0.05 && dxp * dxp + dyp * dyp < 0.0014) { r = 255; gg = 10; bl = 10; chr = '@'; }
+      else { r = (70 + 185 * e) * (1 - w) + 4 * w; gg = (5 + 25 * e * e) * (1 - w); bl = (5 + 5 * e) * (1 - w); chr = w > 0.5 ? ':' : (e > 0.55 ? '@' : (e > 0.25 ? 'O' : 'o')); }
+    } else if (nose < 0.04 && mz > 0.3) { r = 25; gg = 0; bl = 2; chr = ':'; }
+    else if (cracked && Math.abs(dxj) < 0.03) { r = 255; gg = 240; bl = 230; chr = '#'; }
+    else if (!cracked && c > 0 && my > 0.95 - 1.9 * c && Math.abs(dxj) < 0.045) {
+      if (Math.abs(dxj) < 0.022) { r = 14; gg = 0; bl = 0; chr = '#'; } else { r = 255; gg = 235; bl = 220; chr = '+'; }
+    }
+    if (!chr) chr = (b > 0.3 && b < 0.72) ? phrase[(ci + ri * 3) % phrase.length] : RAMP[Math.min(9, 1 + Math.floor(b * 9))];
+    if (chr === ' ') chr = '.';
+    if (TINT) { const w = gg / 255, k = (r / 255) * (1 - w); r = TINT[0] * k + 255 * w; bl = TINT[2] * k + 255 * w; gg = TINT[1] * k + 255 * w; }
+    r = r * F + bgR * 0.8 * (1 - F); gg = gg * F + bgG * 0.8 * (1 - F); bl = bl * F + bgG * 0.8 * (1 - F);
+    ctx.fillStyle = 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (bl | 0) + ')';
+    ctx.fillText(chr, ci * cw, ri * ch);
+    occ[ri * cols + ci] = 1;
+  }
+  if (mode === 'god') drawCross(el, sc, cx, cy);
+  else if (mode === '666') { drawPenta(now, el, Math.min(H * 0.47, W * 0.46), cx, cy0); drawHorns(el, sc, cx, cy, floorY); }
+  else if (mode === 'blood') drawBlood(now, el, sc, cx, cy);
+  ctx.restore();
+  if (mode === 'error') drawErrors(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- BIOS / links / compiler / console ----------
+(() => {
+const $ = id => document.getElementById(id);
+const DEF = { bios: true, title: 'MEMENTO MORI', search: 'google', clock: true, color: 'red', lang: 'cpp', links: [['youtube', 'https://www.youtube.com'], ['github', 'https://github.com']], fort: [], code: {} };
+let cfg = DEF;
+try { cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('skull_cfg') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('skull_cfg', JSON.stringify(cfg)); } catch (e) {} };
+const nm = x => x.replace(/[^\w.-]/g, '').toUpperCase().replace(/\.URL$/, '');
+
+function links() {
+  const b = $('lk'); b.textContent = '';
+  cfg.links.forEach(l => {
+    const a = document.createElement('a'); a.className = 'cl'; a.href = l[1]; a.title = l[1];
+    const p = document.createElement('span'); p.className = 'pr'; p.textContent = 'C:\\LINKS> ';
+    const t = document.createElement('span'); t.textContent = 'start C:\\NET\\' + nm(l[0]) + '.URL';
+    const u = document.createElement('span'); u.className = 'tg'; u.textContent = '  -> ' + l[1].replace(/^https?:\/\//, '');
+    a.append(p, t, u); b.append(a);
+  });
+  $('lst').textContent = ' ' + cfg.links.length + ' file(s)';
+}
+const ENG = { google: ['https://www.google.com/search', 'q'], ddg: ['https://duckduckgo.com/', 'q'], bing: ['https://www.bing.com/search', 'q'], yandex: ['https://yandex.ru/search/', 'text'] };
+function applySearch() { const e = ENG[cfg.search] || ENG.google, f = $('s'), i = f.firstElementChild; f.action = e[0]; i.name = e[1]; i.placeholder = '> ' + cfg.search + '_'; }
+const COL = { red: null, green: '#00ff40', blue: '#2a6bff', amber: '#ffb000', white: '#ffffff', violet: '#b040ff', cyan: '#00e5ff' };
+function setTint() { const h = cfg.color in COL ? COL[cfg.color] : cfg.color; if (!h) { TINT = null; return; } const n = parseInt(h.slice(1), 16); TINT = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+// compiler
+const code = $('code'), cout = $('cout'), LN = { cpp: 'C++', py: 'Python' }, LA = { cpp: 'cpp', 'c++': 'cpp', py: 'py', python: 'py' };
+const TPL = { cpp: '#include <iostream>\n\nint main() {\n    std::cout << "memento mori" << std::endl;\n    return 0;\n}\n', py: 'print("memento mori")\n' };
+function setLang(l, init) {
+  if (!init) cfg.code[cfg.lang] = code.value;
+  cfg.lang = l; code.value = cfg.code[l] != null ? cfg.code[l] : TPL[l];
+  $('clg').textContent = '[' + LN[l] + ']'; $('cpr').textContent = 'C:\\' + l.toUpperCase() + '>'; save();
+}
+code.addEventListener('input', () => { cfg.code[cfg.lang] = code.value; save(); });
+code.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '    '); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCode(); }
+});
+const wr = t => { cout.textContent += t; cout.scrollTop = cout.scrollHeight; };
+const lib = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+let pyo = null, busy = false;
+async function runCode() {
+  if (busy) return wr('busy...\n');
+  busy = true; const l = cfg.lang, src = code.value;
+  wr('> run ' + LN[l] + '\n');
+  try {
+    if (l === 'py') {
+      if (!pyo) { wr('loading python runtime...\n'); await lib('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js'); pyo = await loadPyodide(); }
+      pyo.setStdout({ batched: s => wr(s + '\n') }); pyo.setStderr({ batched: s => wr(s + '\n') });
+      await pyo.runPythonAsync(src);
+    } else {
+      wr('compiling (g++ via wandbox.org)...\n');
+      const r = await (await fetch('https://wandbox.org/api/compile.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compiler: 'gcc-head', code: src, 'compiler-option-raw': '-std=c++20' }) })).json();
+      if (r.compiler_error) wr(r.compiler_error + '\n');
+      if (r.program_output) wr(r.program_output);
+      if (r.program_error) wr(r.program_error);
+      wr('\n[exit ' + (r.status || 0) + ']\n');
+    }
+  } catch (e) { wr('ERROR: ' + (e.message || e) + '\n'); }
+  busy = false;
+}
+
+// console
+const HELP = ['help                  this list', 'lang cpp|py           compiler language (also: cpp / py)', 'run                   run code in C:\\COMPILER', 'color <name|#rrggbb>  skull color: red green blue amber white violet cyan', 'title <text>          page title', 'search google|ddg|bing|yandex', 'clock on|off', 'bios on|off           boot screen', 'link add <name> <url> | link rm <name> | link ls', 'fortune add <text> | fortune ls | fortune rm <n>', 'say <text>            show a hint now', 'clear                 clear screen', 'reset                 restore defaults (notes stay)'].join('\n');
+function exec(line, el) {
+  const out = t => { el.textContent += t + '\n'; el.scrollTop = el.scrollHeight; };
+  out('C:\\> ' + line);
+  const m = line.trim().match(/^(\S+)\s*(.*)$/); if (!m) return;
+  const c = m[1].toLowerCase(), r = m[2], a = r.split(/\s+/).filter(Boolean), s1 = (a[0] || '').toLowerCase();
+  const onoff = k => { if (s1 === 'on' || s1 === 'off') { cfg[k] = s1 === 'on'; save(); apply(); out(k + ': ' + s1); } else out('usage: ' + k + ' on|off'); };
+  if (c === 'help') out(HELP);
+  else if (c === 'lang' || LA[c]) { const l = LA[c === 'lang' ? s1 : c]; if (l) { setLang(l); out('compiler: ' + LN[l]); } else out('usage: lang cpp|py'); }
+  else if (c === 'run') { runCode(); out('see C:\\COMPILER'); }
+  else if (c === 'clear' || c === 'cls') el.textContent = '';
+  else if (c === 'color') { if (s1 in COL || /^#?[0-9a-f]{6}$/i.test(s1)) { cfg.color = s1 in COL ? s1 : '#' + s1.replace('#', ''); setTint(); save(); out('skull color: ' + cfg.color); } else out('usage: color red|green|blue|amber|white|violet|cyan|#rrggbb'); }
+  else if (c === 'title') { cfg.title = r || DEF.title; save(); apply(); out('title: ' + cfg.title); }
+  else if (c === 'search') { if (ENG[s1]) { cfg.search = s1; save(); apply(); out('search: ' + s1); } else out('usage: search google|ddg|bing|yandex'); }
+  else if (c === 'clock') onoff('clock');
+  else if (c === 'bios') onoff('bios');
+  else if (c === 'link') {
+    if (s1 === 'add' && a[1] && a[2]) { cfg.links = cfg.links.filter(l => nm(l[0]) !== nm(a[1])); cfg.links.push([a[1], /^\w+:\/\//.test(a[2]) ? a[2] : 'https://' + a[2]]); save(); links(); out('added ' + nm(a[1]) + '.URL'); }
+    else if (s1 === 'rm' && a[1]) { const n = cfg.links.length; cfg.links = cfg.links.filter(l => nm(l[0]) !== nm(a[1])); save(); links(); out(n > cfg.links.length ? 'deleted' : 'File not found'); }
+    else if (s1 === 'ls') cfg.links.forEach(l => out(' ' + nm(l[0]) + '.URL  ' + l[1]));
+    else out('usage: link add <name> <url> | link rm <name> | link ls');
+  }
+  else if (c === 'fortune') {
+    if (s1 === 'add' && a[1]) { cfg.fort.push(r.replace(/^add\s+/i, '')); EXTRA_FORT = cfg.fort; save(); out('hint added (#' + cfg.fort.length + ')'); }
+    else if (s1 === 'rm' && a[1]) { cfg.fort.splice(+a[1] - 1, 1); EXTRA_FORT = cfg.fort; save(); out('deleted'); }
+    else if (s1 === 'ls') cfg.fort.forEach((f, i) => out(' ' + (i + 1) + '. ' + f));
+    else out('usage: fortune add <text> | ls | rm <n>');
+  }
+  else if (c === 'say') { if (r) nextFortune(r); else out('usage: say <text>'); }
+  else if (c === 'reset') { try { localStorage.removeItem('skull_cfg'); } catch (e) {} location.reload(); }
+  else out('Bad command or file name: ' + c + '  (try help)');
+}
+function term(inp, el) {
+  const H = []; let hi = 0;
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && inp.value.trim()) { H.push(inp.value); hi = H.length; exec(inp.value, el); inp.value = ''; }
+    else if (e.key === 'ArrowUp' && H.length) { hi = Math.max(0, hi - 1); inp.value = H[hi]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { hi = Math.min(H.length, hi + 1); inp.value = H[hi] || ''; e.preventDefault(); }
+  });
+}
+term($('ci0'), $('co')); term($('cin'), cout);
+$('co').textContent = 'MEMENTO CONSOLE [Version 6.66]\nType help for commands.\n';
+
+function apply() {
+  document.title = cfg.title; applySearch(); $('clk').style.display = cfg.clock ? '' : 'none';
+  links(); EXTRA_FORT = cfg.fort; setTint(); if (!LN[cfg.lang]) cfg.lang = 'cpp'; setLang(cfg.lang, true);
+}
+apply();
+
+// BIOS
+const bios = $('bios'), bt = $('bt'); let over = false;
+const sleep = ms => over || !ms ? 0 : new Promise(r => setTimeout(r, ms));
+function finish(del) {
+  if (over) return; over = true; bios.style.opacity = 0; setTimeout(() => bios.remove(), 450);
+  if (del) { $('ci0').scrollIntoView({ block: 'center' }); $('ci0').focus(); }
+}
+async function boot() {
+  if (!cfg.bios) return bios.remove();
+  addEventListener('keydown', e => finish(e.key === 'Delete'), { once: true }); bios.addEventListener('click', () => finish());
+  const L = [], d = () => { bt.textContent = L.join('\n'); };
+  const add = async (t, ms) => { if (over) return; L.push(t); d(); await sleep(ms == null ? 90 : ms); };
+  await add('Award Modular BIOS v6.00PG, An Energizer Enterprise', 200);
+  await add('Copyright (C) 1984-2026, Memento Mori Software, Inc.', 100);
+  await add('');
+  await add('MM-666 BIOS Date 11/30/26 Rev 1.00', 150);
+  await add('CPU : DEAD-486 DX2 @ 66 MHz');
+  const mi = L.length; await add('', 0);
+  for (let m = 0; m <= 640; m += 40) { L[mi] = 'Memory Test : ' + m + 'K'; d(); await sleep(22); }
+  if (!over) { L[mi] += ' OK'; d(); }
+  await add('');
+  await add('Detecting Primary Master ... SOUL.HDD', 220);
+  await add('Detecting Primary Slave  ... None', 160);
+  await add('Detecting Keyboard ........ OK');
+  await add('Detecting SKULL.SYS ....... 3D ASCII OK', 150);
+  await add('');
+  await add('Verifying DMI Pool Data ........', 250);
+  await add('Booting from C:\\ ...', 300);
+  await add('Loading MEMENTO.SYS ...', 450);
+  finish();
+}
+boot();
+})();
+</script>
+</body>
+</html>
